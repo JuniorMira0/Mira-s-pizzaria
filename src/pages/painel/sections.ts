@@ -1,6 +1,13 @@
-import { Activity, type LucideIcon, Timer, Users, Wallet } from 'lucide-react';
+import {
+  Activity,
+  Globe,
+  type LucideIcon,
+  Timer,
+  Users,
+  Wallet,
+} from 'lucide-react';
 
-export type SectionId = 'agora' | 'tempos' | 'equipe' | 'vendas';
+export type SectionId = 'agora' | 'tempos' | 'equipe' | 'vendas' | 'cardapio';
 
 export const SECTIONS: readonly {
   id: SectionId;
@@ -31,5 +38,11 @@ export const SECTIONS: readonly {
     label: 'Vendas',
     icon: Wallet,
     question: 'Quanto vendeu, o quê e por onde',
+  },
+  {
+    id: 'cardapio',
+    label: 'Cardápio online',
+    icon: Globe,
+    question: 'Quem acessa, quem compra e quem desiste',
   },
 ];

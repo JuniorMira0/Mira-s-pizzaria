@@ -1,10 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import type { OrderRecord } from '@/lib/order-times';
+import type { OnlineNow, OnlineReport } from '@/lib/online-menu';
 import type { SalesReport } from '@/lib/sales-report';
 
 const REFRESH_MS = 30_000;
 const HISTORY_RETRY_MS = 20_000;
+const ONLINE_REFRESH_MS = 60_000;
 const SALES_REFRESH_MS = 5 * 60_000;
 /** O código do Google vale 10 minutos; renova antes */
 const LOGIN_REFRESH_MS = 9 * 60_000;
@@ -114,6 +116,25 @@ export const useSales = (from: string, to: string, enabled: boolean) =>
   useQuery({
     queryKey: ['painel', 'dados', 'vendas', from, to],
     queryFn: () => request<SalesReport>(`vendas?de=${from}&ate=${to}`),
+    enabled,
+    staleTime: SALES_REFRESH_MS,
+    refetchInterval: SALES_REFRESH_MS,
+    retry,
+  });
+
+export const useOnlineNow = (enabled: boolean) =>
+  useQuery({
+    queryKey: ['painel', 'dados', 'online'],
+    queryFn: () => request<OnlineNow>('online'),
+    enabled,
+    refetchInterval: ONLINE_REFRESH_MS,
+    retry,
+  });
+
+export const useOnlineReport = (from: string, to: string, enabled: boolean) =>
+  useQuery({
+    queryKey: ['painel', 'dados', 'acessos', from, to],
+    queryFn: () => request<OnlineReport>(`acessos?de=${from}&ate=${to}`),
     enabled,
     staleTime: SALES_REFRESH_MS,
     refetchInterval: SALES_REFRESH_MS,
