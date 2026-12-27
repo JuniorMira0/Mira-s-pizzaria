@@ -1,156 +1,115 @@
-import { Link } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { LINKS } from '@/constants';
 
+const NAV_LINKS = [
+  { label: 'Combos', to: '/#combos' },
+  { label: 'Cardápio', to: '/#cardapio' },
+  { label: 'Delivery', to: '/delivery' },
+  { label: 'Sobre', to: '/sobre' },
+  { label: 'Contato', to: '/contato' },
+];
+
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  // Estas páginas não têm cabeçalho escuro atrás do menu
+  const solid =
+    scrolled ||
+    menuOpen ||
+    !['/', '/delivery', '/sobre', '/contato'].includes(pathname);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-
-    const handleResize = () => {
-      if (window.innerWidth >= 768) {
-        setIsMobileMenuOpen(false);
-      }
-    };
-    window.addEventListener('resize', handleResize);
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleResize);
-    };
+    const handleScroll = () => setScrolled(window.scrollY > 10);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const baseNavbarClasses =
-    'py-3 px-6 fixed w-full top-0 z-50 transition-all duration-300';
-  const scrolledNavbarClasses = 'bg-white/85 backdrop-blur-lg shadow-md';
-  const mobileOpenNavbarClasses = !scrolled ? 'bg-white shadow-sm' : '';
-  const navbarClasses = `${baseNavbarClasses} ${
-    scrolled
-      ? scrolledNavbarClasses
-      : isMobileMenuOpen
-      ? mobileOpenNavbarClasses
-      : 'bg-white/95 backdrop-blur-sm shadow-sm'
-  }`;
-
-  const linkBaseClasses =
-    'relative block md:inline-block py-2 md:py-0 uppercase text-xs tracking-wide font-semibold text-brand-dark opacity-80 transition-colors duration-300';
-  const linkHoverClasses = 'hover:text-brand-red hover:opacity-100';
-  const linkClasses = `${linkBaseClasses} ${linkHoverClasses}`;
-
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
-  };
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const goTo = (to: string) => {
+    setMenuOpen(false);
+    if (!to.includes('#')) window.scrollTo({ top: 0 });
   };
 
   return (
-    <nav className={navbarClasses}>
-      <div className="max-w-7xl mx-auto flex items-center justify-between flex-wrap">
+    <nav
+      aria-label="Principal"
+      className={`fixed top-0 z-50 w-full text-white ${
+        menuOpen ? '' : 'transition-colors duration-300'
+      } ${solid ? 'bg-brand-dark shadow-lg' : 'bg-transparent'}`}
+    >
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3">
         <Link
           to="/"
-          onClick={scrollToTop}
-          className="text-5xl font-huglove text-brand-dark shrink-0"
+          onClick={() => goTo('/')}
+          aria-label="Mira's Pizzaria, página inicial"
+          className="font-huglove text-5xl"
         >
-          <span>Mira</span>
-          <span className="text-brand-red">'</span>
-          <span>s.</span>
+          Mira<span className="text-brand-red">'</span>s
         </Link>
-        <div className="flex items-center gap-3 md:hidden">
+
+        <div className="hidden items-center gap-7 md:flex">
+          {NAV_LINKS.map(({ label, to }) => (
+            <Link
+              key={to}
+              to={to}
+              onClick={() => goTo(to)}
+              className="text-sm font-medium text-white/80 transition-colors hover:text-white"
+            >
+              {label}
+            </Link>
+          ))}
           <a
-            href={LINKS.whatsappOrder}
+            href={LINKS.orderOnline}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full bg-brand-red px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-sm transition-colors hover:bg-brand-red-dark"
+            className="rounded-full bg-brand-red px-5 py-2.5 text-sm font-bold transition-colors hover:bg-brand-red-dark"
           >
-            Peça já
+            Pedir agora
+          </a>
+        </div>
+
+        <div className="flex items-center gap-2 md:hidden">
+          <a
+            href={LINKS.orderOnline}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full bg-brand-red px-4 py-2.5 text-sm font-bold"
+          >
+            Pedir agora
           </a>
           <button
-            onClick={toggleMobileMenu}
-            aria-label="Abrir menu"
-            className="text-brand-dark"
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+            aria-expanded={menuOpen}
+            aria-controls="menu-mobile"
+            className="p-2.5"
           >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {menuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
-        <div
-          className={`w-full md:flex md:items-center md:w-auto ${
-            isMobileMenuOpen ? 'block' : 'hidden'
-          } md:space-x-8 mt-4 md:mt-0`}
-        >
-          <Link
-            to="/sobre"
-            className={linkClasses}
-            onClick={() => {
-              setIsMobileMenuOpen(false);
-              scrollToTop();
-            }}
-          >
-            {' '}
-            SOBRE
-          </Link>
-          <a
-            href="https://wa.me/554130144656"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={linkClasses}
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            WHATSAPP
-          </a>
-          <a
-            href="https://www.instagram.com/miraspizzaria/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={linkClasses}
-            onClick={() => {
-              setIsMobileMenuOpen(false);
-              scrollToTop();
-            }}
-          >
-            INSTAGRAM
-          </a>
-          <Link
-            to="/delivery"
-            className={linkClasses}
-            onClick={() => {
-              setIsMobileMenuOpen(false);
-              scrollToTop();
-            }}
-          >
-            {' '}
-            DELIVERY
-          </Link>
-          <Link
-            to="/contato"
-            className={linkClasses}
-            onClick={() => {
-              setIsMobileMenuOpen(false);
-              scrollToTop();
-            }}
-          >
-            {' '}
-            CONTATO
-          </Link>
-          <a
-            href={LINKS.whatsappOrder}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden md:inline-block rounded-full bg-brand-red px-5 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-sm transition-colors hover:bg-brand-red-dark"
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            Peça já
-          </a>
-        </div>
       </div>
+
+      {menuOpen && (
+        <div
+          id="menu-mobile"
+          className="border-t border-white/10 px-5 pb-5 pt-2 md:hidden"
+        >
+          {NAV_LINKS.map(({ label, to }) => (
+            <Link
+              key={to}
+              to={to}
+              onClick={() => goTo(to)}
+              className="block py-3 text-lg font-semibold"
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
+      )}
     </nav>
   );
 };

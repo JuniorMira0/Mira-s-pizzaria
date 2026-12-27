@@ -19,7 +19,6 @@ export const useContactInfo = () => {
     ...CONTACT_INFO,
     whatsappOrderLink: LINKS.whatsappOrder,
     whatsappContactLink: LINKS.whatsappContact,
-    phoneCallLink: LINKS.phoneCall,
     orderOnlineLink: LINKS.orderOnline,
   };
 };
