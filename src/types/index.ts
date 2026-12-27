@@ -1,19 +1,7 @@
-// Tipos para o menu
-export interface MenuItem {
-  id: number;
-  name: string;
-  description: string;
-  price: string;
-  image?: string;
-  imagePosition?: string;
-  imageZoom?: string;
-  category: string;
-}
-
 // Tipos para informações de contato
 export interface ContactInfo {
   whatsappNumber: string;
-  phoneFormatted: string;
+  whatsappFormatted: string;
   email: string;
   address: {
     street: string;
@@ -29,7 +17,7 @@ export interface AppLinks {
   orderOnline: string;
   whatsappOrder: string;
   whatsappContact: string;
-  phoneCall: string;
+  instagram: string;
 }
 
 // Tipos para informações do negócio

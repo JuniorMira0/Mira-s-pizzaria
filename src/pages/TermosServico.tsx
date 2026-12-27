@@ -192,7 +192,7 @@ const TermosServico: React.FC = () => {
             Endereço: Rua João Alencar Guimarães, 791 - Santa Quitéria, Curitiba
             - PR
             <br />
-            Telefone/WhatsApp: 4130144656
+            WhatsApp: (41) 8807-0249
           </p>
         </div>
       </div>

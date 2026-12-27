@@ -1,6 +1,7 @@
-import { FaWhatsapp, FaPhoneAlt, FaLaptop } from 'react-icons/fa';
+import { FaWhatsapp, FaLaptop } from 'react-icons/fa';
+import PageHeader from '@/components/PageHeader';
 import SEO from '@/components/SEO';
-import { CONTACT_INFO, LINKS } from '@/constants';
+import { LINKS, OPENING_HOURS } from '@/constants';
 import ActionButton from '@/components/ui/ActionButton';
 import {
   createBreadcrumbSchema,
@@ -10,7 +11,7 @@ import {
 
 const Delivery = () => {
   const description =
-    'Peça sua pizza artesanal favorita da Mira\'s Pizzaria pelo site, telefone ou WhatsApp. Delivery rápido em Santa Quitéria e região.';
+    'Peça sua pizza artesanal favorita da Mira\'s Pizzaria pelo site ou WhatsApp. Delivery rápido em Santa Quitéria e região.';
 
   const structuredData = [
     organizationSchema,
@@ -32,70 +33,48 @@ const Delivery = () => {
         structuredData={structuredData}
       />
 
-      <div className="min-h-screen bg-gray-50">
-        <div className="pt-24 pb-16 px-6">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6 text-red-700">
-              Peça sua Mira's em Casa!
-            </h1>
-            <p className="text-lg text-gray-600 mb-12">
-              Receba sua pizza favorita quentinha e deliciosa no conforto do seu
-              lar. Veja como pedir:
-            </p>
+      <PageHeader
+        title="Peça sua Mira's em casa"
+        description="Receba quentinha no conforto do seu lar ou retire no balcão."
+      />
+      <div className="bg-brand-cream px-5 pb-20">
+        <div className="mx-auto flow-root max-w-6xl">
+          <div className="-mt-12 rounded-3xl bg-white p-6 shadow-lg md:p-10">
+            <h2 className="text-2xl font-bold text-brand-dark">
+              Como você quer pedir?
+            </h2>
+            <div className="mt-6 flex flex-col gap-3 lg:flex-row">
+              <ActionButton
+                href={LINKS.orderOnline}
+                icon={FaLaptop}
+                text="Pedir Online"
+                variant="primary"
+              />
 
-            <div className="bg-white p-8 md:p-12 rounded-lg shadow-lg mb-12">
-              <h2 className="text-2xl font-semibold mb-8 text-gray-800">
-                Escolha sua forma de pedir preferida:
-              </h2>
-
-              <div className="flex flex-col md:flex-row md:justify-center items-center space-y-6 md:space-y-0 md:space-x-6 mb-10">
-                <ActionButton
-                  href={LINKS.orderOnline}
-                  icon={FaLaptop}
-                  text="Pedir Online"
-                  variant="primary"
-                />
-
-                <ActionButton
-                  href={LINKS.phoneCall}
-                  icon={FaPhoneAlt}
-                  text={`Ligar: ${CONTACT_INFO.phoneFormatted}`}
-                  variant="secondary"
-                  external={false}
-                />
-
-                <ActionButton
-                  href={LINKS.whatsappOrder}
-                  icon={FaWhatsapp}
-                  text="Pedir pelo WhatsApp"
-                  variant="whatsapp"
-                />
-              </div>
+              <ActionButton
+                href={LINKS.whatsappOrder}
+                icon={FaWhatsapp}
+                text="Pedir pelo WhatsApp"
+                variant="whatsapp"
+              />
             </div>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
-              <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200">
-                <h3 className="text-xl font-semibold mb-3 text-red-700">
-                  Horário de Delivery
-                </h3>
-                <p className="text-gray-700">
-                  <strong>Todos os dias:</strong> 18:00 às 23:45
-                </p>
-              </div>
-
-              <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200">
-                <h3 className="text-xl font-semibold mb-3 text-red-700">
-                  Área de Entrega
-                </h3>
-                <p className="text-gray-700 mb-2">
-                  Atendemos os seguintes bairros: [Liste os bairros aqui ou
-                  descreva a área].
-                </p>
-                <p className="text-gray-600 text-sm">
-                  Taxa de entrega: Consulte no momento do pedido. <br />
-                  Tempo médio: 40-60 minutos.
-                </p>
-              </div>
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <div className="rounded-3xl bg-white p-8">
+              <h3 className="text-xl font-bold text-brand-dark">Horário</h3>
+              <p className="mt-2 text-muted-foreground">
+                Todos os dias, {OPENING_HOURS.opens} às {OPENING_HOURS.closes}.
+              </p>
+            </div>
+            <div className="rounded-3xl bg-white p-8">
+              <h3 className="text-xl font-bold text-brand-dark">
+                Área de entrega
+              </h3>
+              <p className="mt-2 text-muted-foreground">
+                Santa Quitéria e região. Informe seu endereço no pedido para
+                confirmar a entrega e a taxa. Tempo médio: 40 a 60 minutos.
+              </p>
             </div>
           </div>
         </div>

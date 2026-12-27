@@ -1,4 +1,4 @@
-import { BUSINESS_INFO, CONTACT_INFO, LINKS } from '@/constants';
+import { BUSINESS_INFO, CONTACT_INFO, LINKS, OPENING_HOURS } from '@/constants';
 
 export const SITE_URL = 'https://miraspizzaria.com.br';
 
@@ -70,8 +70,8 @@ export const restaurantSchema = {
         'Saturday',
         'Sunday',
       ],
-      opens: '18:00',
-      closes: '23:45',
+      opens: OPENING_HOURS.opens,
+      closes: OPENING_HOURS.closes,
     },
   ],
 } as const;
