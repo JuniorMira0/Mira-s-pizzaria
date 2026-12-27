@@ -1,7 +1,5 @@
-import { LogOut } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useSearchParams } from 'react-router-dom';
 import { businessDay } from '@/lib/business-day';
 import {
   useDeniedAccess,
@@ -12,75 +10,115 @@ import {
 } from './api';
 import { formatClock, plural } from './format';
 import LiveTab from './LiveTab';
-import { Alert, Note } from './parts';
+import { Alert, Loading } from './parts';
 import { ordersIn, PERIODS, type PeriodId, periodRanges } from './period';
 import SalesTab from './SalesTab';
+import { SECTIONS } from './sections';
+import Shell from './Shell';
 import TeamTab from './TeamTab';
 import TimesTab from './TimesTab';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-const TABS = [
-  { id: 'agora', label: 'Agora' },
-  { id: 'tempos', label: 'Tempos' },
-  { id: 'equipe', label: 'Equipe' },
-  { id: 'vendas', label: 'Vendas' },
-];
-
 const Dashboard = ({ email }: { email: string }) => {
-  const [tab, setTab] = useState('agora');
-  const [periodId, setPeriodId] = useState<PeriodId>('hoje');
+  // Área e período ficam no endereço: recarregar a página não perde o lugar
+  const [params, setParams] = useSearchParams();
+  const section =
+    SECTIONS.find(({ id }) => id === params.get('area')) ?? SECTIONS[0];
+  const period =
+    PERIODS.find(({ id }) => id === params.get('periodo')) ?? PERIODS[0];
+  const go = (area: string, periodo: PeriodId) => {
+    setParams({ area, periodo }, { replace: true });
+  };
   const [logoutFailed, setLogoutFailed] = useState(false);
   const logout = useLogout();
 
   const today = useToday();
   const day = today.data?.day ?? businessDay(Date.now());
-  const isLive = tab === 'agora';
-  const isToday = periodId === 'hoje';
-  const { current, previous } = periodRanges(periodId, day);
+  const isLive = section.id === 'agora';
+  const isToday = period.id === 'hoje';
+  const { current, previous } = periodRanges(period.id, day);
   const history = useHistory(
     previous.from,
     isToday ? previous.to : current.to,
     !isLive,
   );
-  const sales = useSales(current.from, current.to, tab === 'vendas');
+  const sales = useSales(current.from, current.to, section.id === 'vendas');
   useDeniedAccess([today.error, history.error, sales.error]);
 
   // Enquanto faltam dias, a comparação daria um resultado errado
   const complete = history.data?.missing === 0;
   const past = history.data?.orders ?? [];
-  const orders = isToday ? today.data?.orders : ordersIn(past, current);
+  const orders = isToday
+    ? today.data?.orders
+    : history.data && ordersIn(past, current);
   const before = complete
     ? ordersIn(past, previous).filter(
         (order) =>
           !isToday || order.createdAt <= (today.data?.updatedAt ?? 0) - WEEK_MS,
       )
     : null;
-  const ready = isToday ? today.data !== undefined : history.data !== undefined;
-  const period = PERIODS.find(({ id }) => id === periodId);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+    <Shell
+      section={section.id}
+      email={email}
+      onSelect={(id) => {
+        go(id, period.id);
+        window.scrollTo(0, 0);
+      }}
+      onLogout={() => logout().catch(() => setLogoutFailed(true))}
+    >
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold">Painel da Mira's</h1>
-          <p className="text-sm text-stone-600">
-            {today.data
-              ? `Atualizado às ${formatClock(today.data.updatedAt)}`
-              : 'Buscando os pedidos...'}
-          </p>
+          <h1 className="text-3xl font-semibold tracking-tight">
+            {section.label}
+          </h1>
+          <p className="text-stone-600">{section.question}</p>
         </div>
-        <Button
-          variant="outline"
-          title={email}
-          onClick={() => logout().catch(() => setLogoutFailed(true))}
-        >
-          <LogOut aria-hidden className="mr-2 h-4 w-4" />
-          Sair
-        </Button>
-      </header>
+        {isLive ? (
+          today.data && (
+            <p className="flex items-center gap-2 text-sm text-stone-700">
+              <span
+                aria-hidden
+                className={`h-2.5 w-2.5 rounded-full ${today.isError ? 'bg-amber-500' : 'bg-green-600 motion-safe:animate-pulse'}`}
+              />
+              Atualizado às {formatClock(today.data.updatedAt)}
+            </p>
+          )
+        ) : (
+          <div className="w-full sm:w-auto">
+            <div
+              role="group"
+              aria-label="Período"
+              className="grid grid-cols-4 rounded-2xl bg-stone-200/80 p-1"
+            >
+              {PERIODS.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={id === period.id}
+                  onClick={() => go(section.id, id)}
+                  className={`h-10 rounded-xl px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-dark sm:px-4 ${
+                    id === period.id
+                      ? 'bg-white text-brand-dark shadow-sm'
+                      : 'text-stone-700 hover:text-brand-dark'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {section.id !== 'equipe' && (
+              <p className="mt-1.5 text-sm text-stone-600 sm:text-right">
+                Comparado com {period.versus}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
 
-      <div className="mt-4 space-y-3">
+      <div className="mt-5 space-y-3 empty:hidden">
         {logoutFailed && (
           <Alert>
             Não foi possível sair. Confira a internet e tente de novo.
@@ -94,85 +132,45 @@ const Dashboard = ({ email }: { email: string }) => {
               : 'Vou continuar tentando.'}
           </Alert>
         )}
+        {!isLive && history.data && !complete && (
+          <Alert>
+            Buscando dias antigos pela primeira vez:{' '}
+            {plural(history.data.missing, 'dia falta', 'dias faltam')}. Os
+            números ainda estão incompletos.
+          </Alert>
+        )}
+        {!isLive && history.isError && (
+          <Alert>
+            Não consegui buscar os dias anteriores. Vou tentar de novo em
+            instantes.
+          </Alert>
+        )}
       </div>
 
-      <Tabs value={tab} onValueChange={setTab} className="mt-4">
-        <TabsList className="grid h-12 w-full grid-cols-4 bg-stone-200 text-stone-700 sm:w-96">
-          {TABS.map(({ id, label }) => (
-            <TabsTrigger key={id} value={id} className="h-10 px-1">
-              {label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-
-        {!isLive && (
-          <div className="mt-4 space-y-3">
-            <div
-              role="group"
-              aria-label="Período"
-              className="flex flex-wrap gap-2"
-            >
-              {PERIODS.map(({ id, label }) => (
-                <Button
-                  key={id}
-                  variant="outline"
-                  aria-pressed={id === periodId}
-                  className={
-                    id === periodId
-                      ? 'border-brand-dark bg-brand-dark text-white hover:bg-brand-dark hover:text-white'
-                      : 'bg-white'
-                  }
-                  onClick={() => setPeriodId(id)}
-                >
-                  {label}
-                </Button>
-              ))}
-            </div>
-            <Note>Comparado com: {period?.versus}.</Note>
-            {history.data && !complete && (
-              <Alert>
-                Buscando dias antigos pela primeira vez:{' '}
-                {plural(history.data.missing, 'dia falta', 'dias faltam')}. Os
-                números ainda estão incompletos.
-              </Alert>
-            )}
-            {history.isError && (
-              <Alert>
-                Não consegui buscar os dias anteriores. Vou tentar de novo em
-                instantes.
-              </Alert>
-            )}
-          </div>
-        )}
-
-        <TabsContent value="agora" className="mt-5">
-          {today.data ? (
+      <div className="mt-6">
+        {isLive &&
+          (today.data ? (
             <LiveTab orders={today.data.orders} />
           ) : (
-            !today.isError && <Note>Carregando...</Note>
-          )}
-        </TabsContent>
-        {!isLive && !ready && <p className="mt-5">Carregando...</p>}
-        {ready && orders && (
-          <>
-            <TabsContent value="tempos" className="mt-5">
-              <TimesTab orders={orders} previous={before} />
-            </TabsContent>
-            <TabsContent value="equipe" className="mt-5">
-              <TeamTab orders={orders} />
-            </TabsContent>
-            <TabsContent value="vendas" className="mt-5">
-              <SalesTab
-                orders={orders}
-                previous={before}
-                report={sales.data}
-                failed={sales.isError}
-              />
-            </TabsContent>
-          </>
+            !today.isError && <Loading />
+          ))}
+        {!isLive && !orders && !today.isError && !history.isError && (
+          <Loading />
         )}
-      </Tabs>
-    </div>
+        {section.id === 'tempos' && orders && (
+          <TimesTab orders={orders} previous={before} />
+        )}
+        {section.id === 'equipe' && orders && <TeamTab orders={orders} />}
+        {section.id === 'vendas' && orders && (
+          <SalesTab
+            orders={orders}
+            previous={before}
+            report={sales.data}
+            failed={sales.isError}
+          />
+        )}
+      </div>
+    </Shell>
   );
 };
 

@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Minus } from 'lucide-react';
+import { ArrowDown, ArrowUp, type LucideIcon, Minus } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import {
   Bar,
@@ -9,30 +9,39 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { Skeleton } from '@/components/ui/skeleton';
 
 /** Cor única das barras; contraste 5:1 sobre branco */
-const BAR_COLOR = '#b45309';
+export const BAR_COLOR = '#b45309';
+
+/** Cartão branco usado em todo o painel */
+export const CARD =
+  'min-w-0 rounded-3xl bg-white shadow-sm ring-1 ring-stone-200/70';
 
 export const Panel = ({
   title,
   hint,
+  action,
   children,
 }: {
   title: string;
   hint?: string;
+  action?: ReactNode;
   children: ReactNode;
 }) => {
   const id = useId();
   return (
-    <section
-      aria-labelledby={id}
-      className="min-w-0 rounded-2xl border bg-white p-4 sm:p-6"
-    >
-      <h2 id={id} className="font-semibold">
-        {title}
-      </h2>
-      {hint && <p className="mt-0.5 text-sm text-stone-600">{hint}</p>}
-      <div className="mt-4">{children}</div>
+    <section aria-labelledby={id} className={`${CARD} p-5 sm:p-6`}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 id={id} className="text-lg font-semibold">
+            {title}
+          </h2>
+          {hint && <p className="text-sm text-stone-600">{hint}</p>}
+        </div>
+        {action}
+      </div>
+      <div className="mt-5">{children}</div>
     </section>
   );
 };
@@ -41,28 +50,61 @@ export const Note = ({ children }: { children: ReactNode }) => (
   <p className="text-sm text-stone-600">{children}</p>
 );
 
+export const Empty = ({
+  icon: Icon,
+  children,
+}: {
+  icon: LucideIcon;
+  children: ReactNode;
+}) => (
+  <div className="flex flex-col items-center gap-3 py-8 text-center text-sm text-stone-600">
+    <span className="rounded-full bg-brand-cream p-3 text-brand-dark">
+      <Icon aria-hidden className="h-6 w-6" />
+    </span>
+    {children}
+  </div>
+);
+
 /** Aviso que o leitor de tela anuncia */
 export const Alert = ({ children }: { children: ReactNode }) => (
   <p
     role="status"
-    className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm"
+    className="rounded-2xl bg-amber-100 px-4 py-3 text-sm text-amber-950"
   >
     {children}
   </p>
 );
 
+export const Loading = () => (
+  <div role="status" className="space-y-5">
+    <span className="sr-only">Carregando...</span>
+    <Skeleton className="h-36 rounded-3xl bg-stone-200" />
+    <div className="grid gap-5 sm:grid-cols-3">
+      <Skeleton className="h-28 rounded-3xl bg-stone-200" />
+      <Skeleton className="h-28 rounded-3xl bg-stone-200" />
+      <Skeleton className="h-28 rounded-3xl bg-stone-200" />
+    </div>
+    <Skeleton className="h-64 rounded-3xl bg-stone-200" />
+  </div>
+);
+
 export const Stat = ({
+  icon: Icon,
   label,
   value,
   children,
 }: {
+  icon: LucideIcon;
   label: string;
   value: string;
   children?: ReactNode;
 }) => (
-  <div className="min-w-0 rounded-2xl border bg-white p-4">
-    <p className="text-sm text-stone-600">{label}</p>
-    <p className="mt-1 text-2xl font-semibold">{value}</p>
+  <div className={`${CARD} p-4 sm:p-5`}>
+    <p className="flex items-center gap-2 text-sm text-stone-600">
+      <Icon aria-hidden className="h-4 w-4 shrink-0" />
+      {label}
+    </p>
+    <p className="mt-2 text-2xl font-semibold tracking-tight">{value}</p>
     {children && <div className="mt-1 text-sm text-stone-600">{children}</div>}
   </div>
 );
@@ -118,7 +160,7 @@ export const BarList = ({ items }: { items: readonly BarItem[] }) => {
           </div>
           <div
             aria-hidden
-            className="mt-1 h-2 rounded-r"
+            className="mt-1.5 h-2.5 rounded-r"
             style={{
               width: `${max > 0 ? (value / max) * 100 : 0}%`,
               backgroundColor: BAR_COLOR,
@@ -213,6 +255,7 @@ export const HourChart = ({
             cursor={{ fill: '#f5f5f4' }}
             formatter={(value: number) => [format(value), title]}
             itemStyle={{ color: '#181310' }}
+            contentStyle={{ borderRadius: 12, border: '1px solid #e7e5e4' }}
             isAnimationActive={false}
           />
           <Bar
