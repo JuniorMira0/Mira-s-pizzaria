@@ -1,6 +1,7 @@
 import { daysBetween, isDay } from '../../src/lib/business-day';
 import type { SalesReport } from '../../src/lib/sales-report';
 import { json, requireAdmin } from '../lib/auth';
+import { optional } from '../lib/optional';
 import { suitable } from '../lib/orders';
 
 interface Channels {
@@ -37,16 +38,6 @@ interface StockWarnings {
     minimum_quantity: number;
   }[];
 }
-
-/** Um quadro que falhar fica vazio (null) sem derrubar os outros */
-const optional = async <T, R>(promise: Promise<T>, map: (data: T) => R) => {
-  try {
-    return map(await promise);
-  } catch (error) {
-    console.error('Falha em um quadro de vendas:', error);
-    return null;
-  }
-};
 
 export default requireAdmin(async (request) => {
   const { searchParams } = new URL(request.url);

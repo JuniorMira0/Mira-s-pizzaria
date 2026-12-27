@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { trackOrderClick } from '@/lib/track-order-click';
 import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 
 const IndexPage = lazy(() => import('./pages/Index'));
@@ -27,7 +28,7 @@ const Loading = () => (
 );
 
 const SiteLayout = () => (
-  <div className="flex flex-col min-h-screen">
+  <div className="flex flex-col min-h-screen" onClickCapture={trackOrderClick}>
     <Navbar />
     <main className="flex-grow">
       <Suspense fallback={<Loading />}>

@@ -72,8 +72,7 @@ const PoliticaPrivacidade: React.FC = () => {
               informações (muitas vezes de forma agregada ou anonimizada) para
               manter o site funcionando, garantir sua segurança e analisar como
               ele é usado para podermos melhorá-lo. Essas informações podem ser
-              coletadas através de registros do servidor ou ferramentas de
-              análise (como Google Analytics, se utilizado). Ao utilizar nosso
+              coletadas através de registros do servidor ou ferramentas de análise, como o Google Analytics, que usamos neste site. Ao utilizar nosso
               site, você concorda com a coleta e uso dessas informações
               conforme descrito.
             </li>
@@ -86,6 +85,16 @@ const PoliticaPrivacidade: React.FC = () => {
               está sendo enviado.
             </li>
           </ul>
+
+          <p>
+            <strong>Site de pedidos:</strong> nosso cardápio digital
+            (miraspizzaria.mandarpedido.com) também usa o Google Analytics. Ele
+            registra as etapas do pedido, como abrir o cardápio, colocar um
+            produto no carrinho e finalizar a compra, além do número e do valor
+            do pedido. O Google também pode coletar automaticamente, em formato
+            codificado, o e-mail, o telefone e o endereço informados na página,
+            para medir resultados e anúncios.
+          </p>
 
           <h2 className="text-2xl font-semibold mt-6 mb-3">
             3. Links Externos e Contato

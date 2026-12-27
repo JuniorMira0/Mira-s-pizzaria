@@ -47,21 +47,23 @@ const Shell = ({
       aria-label="Áreas do painel"
       className="fixed inset-x-0 bottom-0 z-20 bg-brand-dark px-2 pb-[env(safe-area-inset-bottom)] lg:inset-x-auto lg:bottom-auto lg:left-0 lg:top-24 lg:w-60 lg:px-3"
     >
-      <ul className="grid grid-cols-4 gap-1 py-2 lg:grid-cols-1">
+      <ul className="grid grid-cols-5 gap-1 py-2 lg:grid-cols-1">
         {SECTIONS.map(({ id, label, icon: Icon }) => (
           <li key={id}>
             <button
               type="button"
               aria-current={id === section ? 'page' : undefined}
               onClick={() => onSelect(id)}
-              className={`flex w-full flex-col items-center gap-1 rounded-xl px-3 py-2 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-gold lg:flex-row lg:gap-3 lg:py-3 lg:text-sm ${
+              className={`flex w-full flex-col items-center gap-1 rounded-xl px-1 py-2 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-gold lg:flex-row lg:gap-3 lg:px-3 lg:py-3 lg:text-sm ${
                 id === section
                   ? 'bg-brand-red-dark text-white'
                   : 'text-stone-300 hover:bg-white/10 hover:text-white'
               }`}
             >
               <Icon aria-hidden className="h-5 w-5" />
-              {label}
+              {/* No celular não cabe o nome inteiro */}
+              <span className="lg:hidden">{label.split(' ')[0]}</span>
+              <span className="hidden lg:inline">{label}</span>
             </button>
           </li>
         ))}

@@ -5,11 +5,14 @@ import {
   useDeniedAccess,
   useHistory,
   useLogout,
+  useOnlineNow,
+  useOnlineReport,
   useSales,
   useToday,
 } from './api';
 import { formatClock, plural } from './format';
 import LiveTab from './LiveTab';
+import MenuTab from './MenuTab';
 import { Alert, Loading } from './parts';
 import { ordersIn, PERIODS, type PeriodId, periodRanges } from './period';
 import SalesTab from './SalesTab';
@@ -36,15 +39,25 @@ const Dashboard = ({ email }: { email: string }) => {
   const today = useToday();
   const day = today.data?.day ?? businessDay(Date.now());
   const isLive = section.id === 'agora';
+  const isMenu = section.id === 'cardapio';
+  const usesHistory = !isLive && !isMenu;
   const isToday = period.id === 'hoje';
   const { current, previous } = periodRanges(period.id, day);
   const history = useHistory(
     previous.from,
     isToday ? previous.to : current.to,
-    !isLive,
+    usesHistory,
   );
   const sales = useSales(current.from, current.to, section.id === 'vendas');
-  useDeniedAccess([today.error, history.error, sales.error]);
+  const onlineNow = useOnlineNow(isMenu);
+  const online = useOnlineReport(current.from, current.to, isMenu);
+  useDeniedAccess([
+    today.error,
+    history.error,
+    sales.error,
+    onlineNow.error,
+    online.error,
+  ]);
 
   // Enquanto faltam dias, a comparação daria um resultado errado
   const complete = history.data?.missing === 0;
@@ -109,7 +122,7 @@ const Dashboard = ({ email }: { email: string }) => {
                 </button>
               ))}
             </div>
-            {section.id !== 'equipe' && (
+            {!isMenu && section.id !== 'equipe' && (
               <p className="mt-1.5 text-sm text-stone-600 sm:text-right">
                 Comparado com {period.versus}
               </p>
@@ -132,14 +145,14 @@ const Dashboard = ({ email }: { email: string }) => {
               : 'Vou continuar tentando.'}
           </Alert>
         )}
-        {!isLive && history.data && !complete && (
+        {usesHistory && history.data && !complete && (
           <Alert>
             Buscando dias antigos pela primeira vez:{' '}
             {plural(history.data.missing, 'dia falta', 'dias faltam')}. Os
             números ainda estão incompletos.
           </Alert>
         )}
-        {!isLive && history.isError && (
+        {usesHistory && history.isError && (
           <Alert>
             Não consegui buscar os dias anteriores. Vou tentar de novo em
             instantes.
@@ -154,8 +167,15 @@ const Dashboard = ({ email }: { email: string }) => {
           ) : (
             !today.isError && <Loading />
           ))}
-        {!isLive && !orders && !today.isError && !history.isError && (
+        {usesHistory && !orders && !today.isError && !history.isError && (
           <Loading />
+        )}
+        {isMenu && (
+          <MenuTab
+            now={onlineNow.data}
+            report={online.data}
+            failed={online.isError}
+          />
         )}
         {section.id === 'tempos' && orders && (
           <TimesTab orders={orders} previous={before} />
