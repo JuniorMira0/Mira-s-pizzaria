@@ -79,10 +79,13 @@ const Login = () => {
   }, [data, refetch]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm space-y-5 rounded-2xl border bg-white p-8">
+    <div className="flex min-h-screen items-center justify-center bg-brand-dark px-4">
+      <div className="w-full max-w-sm space-y-6 rounded-3xl bg-white p-8">
+        <p className="font-huglove text-5xl">
+          Mira<span className="text-brand-red">'</span>s
+        </p>
         <div className="space-y-1">
-          <h1 className="text-xl font-semibold">Área restrita</h1>
+          <h1 className="text-2xl font-semibold">Área restrita</h1>
           <Note>Entre com uma conta Google autorizada.</Note>
         </div>
         {/* O botão do Google muda de altura ao carregar */}

@@ -26,7 +26,7 @@ const Content = () => {
 };
 
 const Painel = () => (
-  <main className="min-h-screen bg-stone-50 text-brand-dark">
+  <main className="min-h-screen bg-[#faf7f2] text-brand-dark">
     <Helmet>
       <title>Área restrita</title>
       <meta name="robots" content="noindex, nofollow" />
