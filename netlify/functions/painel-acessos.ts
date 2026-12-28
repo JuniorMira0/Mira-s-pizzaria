@@ -3,6 +3,7 @@ import {
   FUNNEL,
   type OnlineReport,
   ORDER_CLICK,
+  toFunnel,
 } from '../../src/lib/online-menu';
 import { readProperties, runReport, toPairs } from '../lib/analytics';
 import { json, requireAdmin } from '../lib/auth';
@@ -50,10 +51,7 @@ export default requireAdmin(async (request) => {
   const [funnel, hours, sources, siteVisits] = await Promise.all([
     optional(
       people(menu, 'eventName', onlyEvents(FUNNEL.map(({ event }) => event))),
-      (report) => {
-        const byEvent = new Map(toPairs(report));
-        return FUNNEL.map(({ event }) => byEvent.get(event) ?? 0);
-      },
+      (report) => toFunnel(toPairs(report)),
     ),
     optional(people(menu, 'hour'), (report) =>
       toPairs(report).map(([hour, count]) => ({

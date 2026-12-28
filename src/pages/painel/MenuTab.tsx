@@ -167,11 +167,31 @@ const MenuTab = ({
             people={now?.site}
           />
         </div>
+        <h3 className="mt-7 border-t border-white/15 pt-5 font-medium">
+          O que fizeram no site de pedidos nos últimos 30 minutos
+        </h3>
+        {now?.funnel ? (
+          <dl className="mt-3 grid gap-2 sm:grid-cols-5">
+            {FUNNEL.map(({ event, label }, index) => (
+              <div
+                key={event}
+                className="flex items-center justify-between gap-3 rounded-2xl bg-white/10 p-3 sm:flex-col-reverse sm:items-start sm:justify-end sm:p-4"
+              >
+                <dt className="text-sm text-stone-200">{label}</dt>
+                <dd className="text-3xl font-semibold leading-none tabular-nums">
+                  {now.funnel?.[index]}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="mt-2 text-sm text-stone-300">Sem informação agora</p>
+        )}
       </section>
 
       <Panel
-        title="Do cardápio até o pedido"
-        hint="Quantas pessoas chegaram em cada etapa"
+        title="Do cardápio até o pedido no período"
+        hint="Quantas pessoas chegaram em cada etapa e onde desistiram"
         action={
           steps &&
           steps[0] > 0 && (
@@ -185,8 +205,8 @@ const MenuTab = ({
           unavailable
         ) : steps.every((count) => count === 0) ? (
           <Empty icon={Clock}>
-            Ainda sem acessos processados neste período. O Google pode demorar
-            algumas horas para liberar os números.
+            O Google ainda não liberou os totais deste período. Enquanto isso,
+            acompanhe os últimos 30 minutos no quadro acima.
           </Empty>
         ) : (
           <Funnel steps={steps} />
