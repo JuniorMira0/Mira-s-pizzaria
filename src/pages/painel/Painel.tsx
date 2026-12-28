@@ -4,16 +4,16 @@ import { useSession } from './api';
 import Dashboard from './Dashboard';
 import Login from './Login';
 import { Note } from './parts';
-import { StoreOpenContext, useStoreClock } from './store-hours';
+import { OperatingContext, useOperationClock } from './operation-hours';
 
 const Content = () => {
   const { data: email, isPending, isError, refetch } = useSession();
-  const storeOpen = useStoreClock();
+  const operating = useOperationClock();
   if (email) {
     return (
-      <StoreOpenContext.Provider value={storeOpen}>
+      <OperatingContext.Provider value={operating}>
         <Dashboard email={email} />
-      </StoreOpenContext.Provider>
+      </OperatingContext.Provider>
     );
   }
   if (isPending || isError) {

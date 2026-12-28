@@ -1,5 +1,8 @@
 import type { StageId } from '@/lib/order-times';
 
+/** Atualização automática: da abertura até as últimas entregas, depois de fechar */
+export const LIVE_HOURS = { from: '18:00', to: '01:00' } as const;
+
 interface Stage {
   id: StageId;
   label: string;

@@ -4,7 +4,7 @@ import { businessDay } from '@/lib/business-day';
 import type { OrderRecord } from '@/lib/order-times';
 import type { OnlineNow, OnlineReport } from '@/lib/online-menu';
 import type { SalesReport } from '@/lib/sales-report';
-import { useStoreOpen } from './store-hours';
+import { useOperating } from './operation-hours';
 
 const REFRESH_MS = 30_000;
 const HISTORY_RETRY_MS = 20_000;
@@ -88,11 +88,11 @@ export const useLogout = () => {
 };
 
 /**
- * Atualiza sozinho só com a loja aberta e a aba visível. Fora do horário, busca
+ * Atualiza sozinho só durante a operação e com a aba visível. Fora do horário, busca
  * uma vez ao abrir a tela e depois só pelo botão "Atualizar".
  */
 const useRefresh = (interval: number, staleTime = 0) => {
-  const open = useStoreOpen();
+  const open = useOperating();
   return {
     refetchInterval: open ? interval : (false as const),
     staleTime: open ? staleTime : Infinity,
@@ -127,7 +127,7 @@ export const useToday = () =>
   });
 
 export const useHistory = (from: string, to: string, enabled: boolean) => {
-  const open = useStoreOpen();
+  const open = useOperating();
   return useQuery({
     queryKey: ['painel', 'dados', 'historico', from, to],
     queryFn: () =>
