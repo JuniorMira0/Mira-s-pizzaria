@@ -1,10 +1,13 @@
+import { MoonStar, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { LIVE_HOURS } from '@/constants/painel';
 import { businessDay } from '@/lib/business-day';
 import {
   useDeniedAccess,
   useHistory,
   useLogout,
+  useManualRefresh,
   useOnlineNow,
   useOnlineReport,
   useSales,
@@ -18,6 +21,7 @@ import { ordersIn, PERIODS, type PeriodId, periodRanges } from './period';
 import SalesTab from './SalesTab';
 import { SECTIONS } from './sections';
 import Shell from './Shell';
+import { useOperating } from './operation-hours';
 import TeamTab from './TeamTab';
 import TimesTab from './TimesTab';
 
@@ -35,6 +39,8 @@ const Dashboard = ({ email }: { email: string }) => {
   };
   const [logoutFailed, setLogoutFailed] = useState(false);
   const logout = useLogout();
+  const operating = useOperating();
+  const { loading, refresh } = useManualRefresh();
 
   const today = useToday();
   const day = today.data?.day ?? businessDay(Date.now());
@@ -94,7 +100,7 @@ const Dashboard = ({ email }: { email: string }) => {
             <p className="flex items-center gap-2 text-sm text-stone-700">
               <span
                 aria-hidden
-                className={`h-2.5 w-2.5 rounded-full ${today.isError ? 'bg-amber-500' : 'bg-green-600 motion-safe:animate-pulse'}`}
+                className={`h-2.5 w-2.5 rounded-full ${!operating ? 'bg-stone-400' : today.isError ? 'bg-amber-500' : 'bg-green-600 motion-safe:animate-pulse'}`}
               />
               Atualizado às {formatClock(today.data.updatedAt)}
             </p>
@@ -132,6 +138,26 @@ const Dashboard = ({ email }: { email: string }) => {
       </div>
 
       <div className="mt-5 space-y-3 empty:hidden">
+        {!operating && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-stone-200/80 py-2 pl-4 pr-2">
+            <p className="flex items-center gap-2 text-sm">
+              <MoonStar aria-hidden className="h-4 w-4 shrink-0" />
+              Loja fechada. A atualização automática volta às {LIVE_HOURS.from}.
+            </p>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={refresh}
+              className="flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-medium shadow-sm hover:bg-stone-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-dark disabled:opacity-60"
+            >
+              <RefreshCw
+                aria-hidden
+                className={`h-4 w-4 ${loading ? 'motion-safe:animate-spin' : ''}`}
+              />
+              {loading ? 'Atualizando...' : 'Atualizar agora'}
+            </button>
+          </div>
+        )}
         {logoutFailed && (
           <Alert>
             Não foi possível sair. Confira a internet e tente de novo.
@@ -142,7 +168,9 @@ const Dashboard = ({ email }: { email: string }) => {
             Não consegui atualizar os pedidos.{' '}
             {today.data
               ? `Os números são das ${formatClock(today.data.updatedAt)}.`
-              : 'Vou continuar tentando.'}
+              : operating
+                ? 'Vou continuar tentando.'
+                : 'Toque em Atualizar agora.'}
           </Alert>
         )}
         {usesHistory && history.data && !complete && (
@@ -163,7 +191,11 @@ const Dashboard = ({ email }: { email: string }) => {
       <div className="mt-6">
         {isLive &&
           (today.data ? (
-            <LiveTab orders={today.data.orders} />
+            <LiveTab
+              orders={today.data.orders}
+              // Com a atualização pausada, o cronômetro para junto
+              pausedAt={operating ? null : today.data.updatedAt}
+            />
           ) : (
             !today.isError && <Loading />
           ))}
