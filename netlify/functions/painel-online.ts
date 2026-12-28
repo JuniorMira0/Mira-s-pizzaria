@@ -1,4 +1,4 @@
-import type { OnlineNow } from '../../src/lib/online-menu';
+import { type OnlineNow, toFunnel } from '../../src/lib/online-menu';
 import { readProperties, runReport, toPairs } from '../lib/analytics';
 import { json, requireAdmin } from '../lib/auth';
 import { optional } from '../lib/optional';
@@ -21,13 +21,29 @@ const activePeople = (property: string) =>
     },
   );
 
+/** Sem período informado, o Google usa os últimos 30 minutos */
+const liveFunnel = (property: string) =>
+  optional(
+    runReport(property, 'runRealtimeReport', {
+      dimensions: [{ name: 'eventName' }],
+      metrics: [{ name: 'activeUsers' }],
+    }),
+    (report) => toFunnel(toPairs(report)),
+  );
+
 export default requireAdmin(async () => {
   const properties = readProperties();
-  const [menu, site] = await Promise.all([
+  const [menu, site, funnel] = await Promise.all([
     properties && activePeople(properties.menu),
     properties?.site ? activePeople(properties.site) : null,
+    properties && liveFunnel(properties.menu),
   ]);
-  const now: OnlineNow = { configured: properties !== null, menu, site };
+  const now: OnlineNow = {
+    configured: properties !== null,
+    menu,
+    site,
+    funnel,
+  };
   return json(now);
 });
 
