@@ -1,8 +1,10 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
+import { businessDay } from '@/lib/business-day';
 import type { OrderRecord } from '@/lib/order-times';
 import type { OnlineNow, OnlineReport } from '@/lib/online-menu';
 import type { SalesReport } from '@/lib/sales-report';
+import { useStoreOpen } from './store-hours';
 
 const REFRESH_MS = 30_000;
 const HISTORY_RETRY_MS = 20_000;
@@ -62,7 +64,6 @@ export const useLogin = () => {
     queryKey: ['painel', 'login'],
     queryFn: () => request<{ clientId: string; nonce: string }>('login'),
     refetchInterval: LOGIN_REFRESH_MS,
-    refetchIntervalInBackground: true,
     gcTime: 0,
     retry,
   });
@@ -86,20 +87,48 @@ export const useLogout = () => {
   };
 };
 
-// A atualização automática para sozinha quando a aba fica oculta
+/**
+ * Atualiza sozinho só com a loja aberta e a aba visível. Fora do horário, busca
+ * uma vez ao abrir a tela e depois só pelo botão "Atualizar".
+ */
+const useRefresh = (interval: number, staleTime = 0) => {
+  const open = useStoreOpen();
+  return {
+    refetchInterval: open ? interval : (false as const),
+    staleTime: open ? staleTime : Infinity,
+  };
+};
+
+const REPORTS = new Set(['operacao', 'vendas', 'online', 'acessos']);
+
+/** Atualiza na hora o que está na tela; dias encerrados não mudam */
+export const useManualRefresh = () => {
+  const client = useQueryClient();
+  const loading = useIsFetching({ queryKey: ['painel', 'dados'] }) > 0;
+  const refresh = () =>
+    client.refetchQueries({
+      queryKey: ['painel', 'dados'],
+      type: 'active',
+      predicate: ({ queryKey }) => REPORTS.has(String(queryKey[2])),
+    });
+  return { loading, refresh };
+};
+
 export const useToday = () =>
   useQuery({
-    queryKey: ['painel', 'dados', 'operacao'],
+    // O dia na chave evita mostrar ontem como hoje em aba esquecida aberta
+    queryKey: ['painel', 'dados', 'operacao', businessDay(Date.now())],
     queryFn: () =>
       request<{ day: string; updatedAt: number; orders: OrderRecord[] }>(
         'operacao',
       ),
-    refetchInterval: REFRESH_MS,
+    ...useRefresh(REFRESH_MS),
     retry,
   });
 
-export const useHistory = (from: string, to: string, enabled: boolean) =>
-  useQuery({
+export const useHistory = (from: string, to: string, enabled: boolean) => {
+  const open = useStoreOpen();
+  return useQuery({
     queryKey: ['painel', 'dados', 'historico', from, to],
     queryFn: () =>
       request<{ orders: OrderRecord[]; missing: number }>(
@@ -108,17 +137,19 @@ export const useHistory = (from: string, to: string, enabled: boolean) =>
     enabled,
     staleTime: Infinity,
     refetchInterval: ({ state }) =>
-      state.error || (state.data?.missing ?? 0) > 0 ? HISTORY_RETRY_MS : false,
+      (open && state.error) || (state.data?.missing ?? 0) > 0
+        ? HISTORY_RETRY_MS
+        : false,
     retry,
   });
+};
 
 export const useSales = (from: string, to: string, enabled: boolean) =>
   useQuery({
     queryKey: ['painel', 'dados', 'vendas', from, to],
     queryFn: () => request<SalesReport>(`vendas?de=${from}&ate=${to}`),
     enabled,
-    staleTime: SALES_REFRESH_MS,
-    refetchInterval: SALES_REFRESH_MS,
+    ...useRefresh(SALES_REFRESH_MS, SALES_REFRESH_MS),
     retry,
   });
 
@@ -127,7 +158,7 @@ export const useOnlineNow = (enabled: boolean) =>
     queryKey: ['painel', 'dados', 'online'],
     queryFn: () => request<OnlineNow>('online'),
     enabled,
-    refetchInterval: ONLINE_REFRESH_MS,
+    ...useRefresh(ONLINE_REFRESH_MS),
     retry,
   });
 
@@ -136,7 +167,6 @@ export const useOnlineReport = (from: string, to: string, enabled: boolean) =>
     queryKey: ['painel', 'dados', 'acessos', from, to],
     queryFn: () => request<OnlineReport>(`acessos?de=${from}&ate=${to}`),
     enabled,
-    staleTime: SALES_REFRESH_MS,
-    refetchInterval: SALES_REFRESH_MS,
+    ...useRefresh(SALES_REFRESH_MS, SALES_REFRESH_MS),
     retry,
   });

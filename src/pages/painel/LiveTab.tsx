@@ -116,8 +116,15 @@ const OpenOrder = ({ order, now }: { order: OrderRecord; now: number }) => {
 
 type Filter = 'late' | number | null;
 
-const LiveTab = ({ orders }: { orders: readonly OrderRecord[] }) => {
-  const now = useNow();
+const LiveTab = ({
+  orders,
+  pausedAt,
+}: {
+  orders: readonly OrderRecord[];
+  pausedAt: number | null;
+}) => {
+  const clock = useNow();
+  const now = pausedAt ?? clock;
   const [filter, setFilter] = useState<Filter>(null);
   const toggle = (next: Filter) => setFilter(filter === next ? null : next);
 

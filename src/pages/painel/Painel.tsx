@@ -4,10 +4,18 @@ import { useSession } from './api';
 import Dashboard from './Dashboard';
 import Login from './Login';
 import { Note } from './parts';
+import { StoreOpenContext, useStoreClock } from './store-hours';
 
 const Content = () => {
   const { data: email, isPending, isError, refetch } = useSession();
-  if (email) return <Dashboard email={email} />;
+  const storeOpen = useStoreClock();
+  if (email) {
+    return (
+      <StoreOpenContext.Provider value={storeOpen}>
+        <Dashboard email={email} />
+      </StoreOpenContext.Provider>
+    );
+  }
   if (isPending || isError) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4">
